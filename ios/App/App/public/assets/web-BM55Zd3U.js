@@ -1,0 +1,1 @@
+import{W as n}from"./index-DJDQcEg_.js";import"./vendor-CUYz84z8.js";import"./firebase-VUHkiRLN.js";import"./hls-YOyO609x.js";class p extends n{async show(e){}async hide(e){}}export{p as SplashScreenWeb};

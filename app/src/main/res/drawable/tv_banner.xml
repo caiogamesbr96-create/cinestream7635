@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 16:9 Android TV / Google TV Leanback banner (320dp x 180dp) -->
+    <item
+        android:width="320dp"
+        android:height="180dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#0B0F1A"
+                android:centerColor="#131624"
+                android:endColor="#1F1218"
+                android:type="linear" />
+            <stroke
+                android:width="2dp"
+                android:color="#33FF4D6D" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+
+    <!-- Subtle glow ring behind the centered logo -->
+    <item
+        android:width="116dp"
+        android:height="116dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#22FF4D6D" />
+        </shape>
+    </item>
+
+    <!-- Centered CineStream brand icon -->
+    <item
+        android:width="104dp"
+        android:height="104dp"
+        android:gravity="center"
+        android:drawable="@drawable/cinestream_icon_fg_1798312504888" />
+</layer-list>
