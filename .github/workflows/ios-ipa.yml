@@ -48,12 +48,12 @@ jobs:
           fi
           npx cap sync ios
 
-      - name: Aplicar Info.plist, Podfile iOS 14.0+ e instalar CocoaPods
+      - name: Aplicar Info.plist, Podfile iOS 15.0+ e instalar CocoaPods
         run: |
           set -euo pipefail
           cp ios-templates/Info.plist ios/App/App/Info.plist
-          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '14.0'/g" ios/App/Podfile || true
-          grep -q "platform :ios" ios/App/Podfile || sed -i '' "1s/^/platform :ios, '14.0'\n/" ios/App/Podfile
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/g" ios/App/Podfile || true
+          grep -q "platform :ios" ios/App/Podfile || sed -i '' "1s/^/platform :ios, '15.0'\n/" ios/App/Podfile
           cd ios/App
           pod install --repo-update
 
@@ -67,7 +67,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
-            IPHONEOS_DEPLOYMENT_TARGET=14.0 \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             ENABLE_BITCODE=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \

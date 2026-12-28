@@ -18,7 +18,7 @@ import path from 'node:path';
 const API_BASE = 'https://api.codemagic.io';
 const TOKEN = process.env.CODEMAGIC_API_TOKEN?.trim();
 const REPO_URL =
-  process.env.GITHUB_REPO_URL?.trim() || 'https://github.com/caiogamesbr96-create/CineStream217653.git';
+  process.env.GITHUB_REPO_URL?.trim() || 'https://github.com/caiogamesbr96-create/cinestream7635.git';
 const BRANCH = process.env.CODEMAGIC_BRANCH?.trim() || 'main';
 const WORKFLOW_ID = process.env.CODEMAGIC_WORKFLOW?.trim() || 'cinestream-ios-ipa';
 const OUTPUT_PATH = process.env.IPA_OUTPUT_PATH?.trim() || './build-outputs/CineStream-iOS.ipa';
@@ -88,7 +88,6 @@ async function findOrRegisterApp() {
     method: 'POST',
     body: JSON.stringify({
       repositoryUrl: REPO_URL,
-      projectType: 'other',
     }),
   });
   const appId = created._id || created.application?._id;
@@ -101,15 +100,27 @@ async function findOrRegisterApp() {
 
 async function triggerBuild(appId) {
   console.log(`Iniciando workflow "${WORKFLOW_ID}" na branch "${BRANCH}"...`);
-  const res = await cmFetch('/builds', {
-    method: 'POST',
-    body: JSON.stringify({
-      appId,
-      workflowId: WORKFLOW_ID,
-      branch: BRANCH,
-    }),
-  });
-  const buildId = res.buildId;
+  let res;
+  try {
+    res = await cmFetch('/builds', {
+      method: 'POST',
+      body: JSON.stringify({
+        appId,
+        workflowId: WORKFLOW_ID,
+        branch: BRANCH,
+      }),
+    });
+  } catch (err) {
+    console.warn(`Fallback para API v3 do Codemagic (${err.message})...`);
+    res = await cmFetch(`/api/v3/apps/${appId}/builds`, {
+      method: 'POST',
+      body: JSON.stringify({
+        workflow_id: WORKFLOW_ID,
+        branch: BRANCH,
+      }),
+    });
+  }
+  const buildId = res.buildId || res.build_id || res.id;
   if (!buildId) {
     throw new Error(`Resposta inesperada ao iniciar build: ${JSON.stringify(res)}`);
   }
@@ -165,8 +176,12 @@ async function main() {
     const failedActions = (build.buildActions || []).filter((a) => a.status === 'failed');
     for (const action of failedActions) {
       console.error(`Etapa com erro: ${action.name}`);
-      if (action.logUrl) {
-        const logText = await fetch(action.logUrl, { headers: { 'x-auth-token': TOKEN } })
+      const urls = [
+        action.logUrl,
+        ...(action.subactions || []).map((s) => s.logUrl),
+      ].filter(Boolean);
+      for (const logUrl of urls) {
+        const logText = await fetch(logUrl, { headers: { 'x-auth-token': TOKEN } })
           .then((r) => r.text())
           .catch(() => '');
         if (logText) console.error(logText.slice(-4000));
